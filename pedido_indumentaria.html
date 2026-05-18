@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedido de Indumentaria – REDLINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #1a2744;
+    --navy2:   #243159;
+    --orange:  #f4a228;
+    --orange2: #e8911a;
+    --cream:   #f5f0e8;
+    --gray:    #8a8fa8;
+    --light:   #edf0f7;
+    --white:   #ffffff;
+    --success: #2ecc71;
+    --danger:  #e74c3c;
+    --radius:  12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    background: var(--navy2);
+    border-bottom: 4px solid var(--orange);
+    padding: 22px 24px 18px;
+    text-align: center;
+    position: relative;
+  }
+  header .logo-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    letter-spacing: 0.12em;
+    color: var(--orange);
+    text-transform: uppercase;
+  }
+  header .subtitle {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--cream);
+    opacity: 0.7;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 520px;
+    margin: 32px 16px 0;
+    padding: 32px 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-left: 4px solid var(--orange);
+    padding-left: 12px;
+    margin-bottom: 24px;
+  }
+
+  /* ── Fields ── */
+  .field { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--navy);
+    margin-bottom: 7px;
+  }
+  label .req { color: var(--orange); margin-left: 2px; }
+
+  select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--light);
+    border-radius: 8px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 1rem;
+    color: var(--navy);
+    background: var(--light);
+    appearance: none;
+    transition: border-color .2s, background .2s;
+    outline: none;
+  }
+  select:focus, textarea:focus {
+    border-color: var(--orange);
+    background: var(--white);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8fa8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── Prendas checkboxes ── */
+  .prendas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .prenda-item {
+    position: relative;
+  }
+  .prenda-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+  .prenda-item label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid var(--light);
+    border-radius: 8px;
+    background: var(--light);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--navy);
+    transition: all .18s;
+    margin-bottom: 0;
+  }
+  .prenda-item label .icon { font-size: 1.3rem; }
+  .prenda-item input:checked + label {
+    border-color: var(--orange);
+    background: #fff8ee;
+    color: var(--navy);
+  }
+  .prenda-item label::after {
+    content: '';
+    display: block;
+    width: 18px; height: 18px;
+    border: 2px solid var(--gray);
+    border-radius: 4px;
+    margin-left: auto;
+    transition: all .18s;
+    flex-shrink: 0;
+  }
+  .prenda-item input:checked + label::after {
+    background: var(--orange);
+    border-color: var(--orange);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9' viewBox='0 0 12 9'%3E%3Cpath d='M1 4l3.5 3.5L11 1' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  /* ── Motivo radios ── */
+  .motivo-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .motivo-item { position: relative; }
+  .motivo-item input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .motivo-item label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 2px solid var(--light);
+    border-radius: 8px;
+    background: var(--light);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: #444;
+    transition: all .18s;
+    margin-bottom: 0;
+  }
+  .motivo-item input:checked + label {
+    border-color: var(--orange);
+    background: #fff8ee;
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .motivo-dot {
+    width: 16px; height: 16px;
+    border: 2px solid var(--gray);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .18s;
+  }
+  .motivo-item input:checked + label .motivo-dot {
+    border-color: var(--orange);
+    background: var(--orange);
+    box-shadow: 0 0 0 3px #f4a22830;
+  }
+  .motivo-item input:checked + label .motivo-dot::after {
+    content: '';
+    display: block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--light);
+    margin: 24px 0;
+  }
+
+  /* ── Submit button ── */
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: var(--orange);
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { background: var(--orange2); }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Success / Error states ── */
+  .alert {
+    display: none;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-top: 16px;
+    text-align: center;
+  }
+  .alert.success { background: #d4f5e2; color: #1a6b3a; display: block; }
+  .alert.error   { background: #fde8e8; color: #9b1c1c; display: block; }
+
+  /* ── Loading spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 3px solid rgba(255,255,255,0.4);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Config panel ── */
+  .config-panel {
+    background: var(--navy2);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 520px;
+    margin: 16px 16px 0;
+    padding: 20px 28px;
+    border: 1px solid rgba(244,162,40,0.3);
+  }
+  .config-panel summary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .config-panel summary::before { content: '⚙'; }
+  .config-panel input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    margin-top: 14px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    color: var(--cream);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .config-panel input:focus { border-color: var(--orange); }
+  .config-panel p {
+    font-size: 0.78rem;
+    color: var(--gray);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .config-panel label {
+    color: var(--cream);
+    font-size: 0.78rem;
+    margin-top: 14px;
+    margin-bottom: 4px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 40px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /* ── Validation highlight ── */
+  .invalid select, .invalid textarea { border-color: var(--danger) !important; }
+  .error-msg {
+    font-size: 0.75rem;
+    color: var(--danger);
+    margin-top: 5px;
+    display: none;
+    font-weight: 600;
+  }
+  .invalid .error-msg { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-text">REDLINE</div>
+  <div class="subtitle">Solicitud de Indumentaria / EPP</div>
+</header>
+
+
+
+<div class="card">
+  <div class="card-title">📋 Datos del empleado</div>
+
+  <div class="field" id="field-nombre">
+    <label>Nombre y apellido <span class="req">*</span></label>
+    <select id="nombre">
+      <option value="">— Seleccioná tu nombre —</option>
+      <option>SUAREZ PABLO</option>
+      <option>SUAREZ MARTIN</option>
+      <option>ZEBALLOS JUAN CARLOS</option>
+      <option>HUG FABRICIO</option>
+      <option>SOSA MARCELO</option>
+      <option>CASTILLO MAXIMILIANO</option>
+      <option>CASTILLO MARCELO</option>
+      <option>BARRIOS PABLO</option>
+      <option>FERNANDEZ PABLO</option>
+      <option>CARDOZO DANIEL</option>
+      <option>LUJAN SANTIAGO</option>
+      <option>CREMONA GUILLERMO</option>
+      <option>LEGUIZA GUSTAVO</option>
+      <option>NEME DANIEL</option>
+      <option>BENITEZ JONATAN DAVID</option>
+      <option>CANAVESIO ALEJANDRO</option>
+      <option>SANCHEZ ESTEBAN</option>
+      <option>ORTIZ LUIS</option>
+      <option>CRUZ FEDERICO</option>
+      <option>GEORGE GUSTAVO</option>
+      <option>MORLIVO SERGIO</option>
+      <option>SAUR BOGLIOLO DANIEL</option>
+      <option>FERRONI PABLO</option>
+      <option>MONTERO LUCAS</option>
+      <option>FERRONI AGUSTIN</option>
+      <option>ZEBALLOS LEANDRO</option>
+      <option>CASTILLO ALEXIS RODRIGO</option>
+      <option>FERNANDEZ GASTON</option>
+      <option>FERNANDEZ SEBASTIAN</option>
+      <option>NUÑEZ JUAN CARLOS</option>
+      <option>COSERES MARIO</option>
+      <option>MEDINA LUIS</option>
+      <option>MEDINA JOEL MAXIMIANO</option>
+      <option>ADRIAN VALENZUELA</option>
+      <option>STEGER FREYRE JOAQUIN</option>
+      <option>ESPINDOLA ESTEBAN</option>
+      <option>CAPUTTI DIEGO ARMANDO</option>
+      <option>VILLEGAS GUSTAVO DANIEL</option>
+      <option>LLANOS RAMON ADRIAN</option>
+      <option>LARA MIGUEL ALEJANDRO</option>
+      <option>URRIOLA PAEZ BRIAN</option>
+      <option>GAITAN ITALO NAHUEL</option>
+      <option>CORONEL LUCAS</option>
+      <option>ALVAREZ LUIS ALBERTO</option>
+      <option>PAIVA JORGE</option>
+      <option>MIRANDA NAHUEL</option>
+      <option>DUCHE LUIS</option>
+      <option>VILELA PABLO JULIAN</option>
+      <option>CAÑETE WALTER</option>
+      <option>SAUCEDO MAURICIO</option>
+      <option>OVELAR MARIO A</option>
+      <option>REYES DAMIAN</option>
+      <option>SERVIN JUAN ANDRES</option>
+      <option>LUGO HUGO</option>
+      <option>LEDESMA LUIS MARCELO</option>
+      <option>BRAVO E. ALEJANDRO</option>
+      <option>DARIO MEZA</option>
+      <option>SEGOVIA JULIO</option>
+      <option>RIQUELME LUCAS ALBERTO</option>
+      <option>VEGA SEBASTIAN</option>
+      <option>RODRIGUEZ ADAM</option>
+      <option>RIQUELME JOAQUIN</option>
+    </select>
+    <div class="error-msg">Por favor seleccioná tu nombre.</div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="card-title">🧥 ¿Qué necesitás?</div>
+
+  <div class="field" id="field-prendas">
+    <label>Prendas <span class="req">*</span></label>
+    <div class="prendas-grid">
+      <div class="prenda-item">
+        <input type="checkbox" id="p-pantalon" name="prendas" value="Pantalón">
+        <label for="p-pantalon"><span class="icon">👖</span> Pantalón</label>
+      </div>
+      <div class="prenda-item">
+        <input type="checkbox" id="p-remera" name="prendas" value="Remera">
+        <label for="p-remera"><span class="icon">👕</span> Remera</label>
+      </div>
+      <div class="prenda-item">
+        <input type="checkbox" id="p-borcegos" name="prendas" value="Borcegos">
+        <label for="p-borcegos"><span class="icon">👢</span> Borcegos</label>
+      </div>
+      <div class="prenda-item">
+        <input type="checkbox" id="p-campera" name="prendas" value="Campera">
+        <label for="p-campera"><span class="icon">🧥</span> Campera</label>
+      </div>
+      <div class="prenda-item">
+        <input type="checkbox" id="p-camisa" name="prendas" value="Camisa">
+        <label for="p-camisa"><span class="icon">👔</span> Camisa</label>
+      </div>
+      <div class="prenda-item">
+        <input type="checkbox" id="p-otro" name="prendas" value="Otro">
+        <label for="p-otro"><span class="icon">📦</span> Otro</label>
+      </div>
+    </div>
+    <div class="error-msg">Seleccioná al menos una prenda.</div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="card-title">❓ Motivo del pedido</div>
+
+  <div class="field" id="field-motivo">
+    <label>Motivo <span class="req">*</span></label>
+    <div class="motivo-grid">
+      <div class="motivo-item">
+        <input type="radio" id="m-desgaste" name="motivo" value="Desgaste / rotura">
+
+        <label for="m-desgaste">
+          <span class="motivo-dot"></span>
+          Desgaste o rotura en el trabajo
+        </label>
+      </div>
+      <div class="motivo-item">
+        <input type="radio" id="m-ingreso" name="motivo" value="Ingreso nuevo">
+        <label for="m-ingreso">
+          <span class="motivo-dot"></span>
+          Ingreso nuevo — primera entrega
+        </label>
+      </div>
+      <div class="motivo-item">
+        <input type="radio" id="m-cambio" name="motivo" value="Cambio de talle">
+        <label for="m-cambio">
+          <span class="motivo-dot"></span>
+          Cambio de talle
+        </label>
+      </div>
+      <div class="motivo-item">
+        <input type="radio" id="m-otro" name="motivo" value="Otro">
+        <label for="m-otro">
+          <span class="motivo-dot"></span>
+          Otro motivo
+        </label>
+      </div>
+    </div>
+    <div class="error-msg">Indicá el motivo del pedido.</div>
+  </div>
+
+  <div class="field">
+    <label>Observaciones (opcional)</label>
+    <textarea id="observaciones" placeholder="Ej: el pantalón se rompió en la costura, necesito talle 46..."></textarea>
+  </div>
+
+  <button class="btn-submit" id="btn-enviar" onclick="enviarPedido()">
+    Enviar pedido
+  </button>
+
+  <div class="alert" id="msg-ok">
+    ✅ ¡Pedido enviado! El depósito lo va a procesar a la brevedad.
+  </div>
+  <div class="alert" id="msg-error">
+    ❌ No se pudo enviar. Revisá la conexión o avisale al encargado.
+  </div>
+</div>
+
+<!-- Instrucciones Google Sheets -->
+<div class="card" style="margin-top:16px; background: #f8f9fb;">
+  <div class="card-title" style="font-size:1rem;">📌 Cómo conectar con Google Sheets</div>
+  <ol style="font-size:0.88rem; color:#444; line-height:1.9; padding-left:18px; margin-top:8px;">
+    <li>Abrí <strong>Google Sheets</strong> y creá una planilla nueva llamada <em>"Pedidos Indumentaria"</em>.</li>
+    <li>En el menú: <strong>Extensiones → Apps Script</strong>.</li>
+    <li>Pegá el código de abajo y guardalo.</li>
+    <li>Hacé clic en <strong>Implementar → Nueva implementación → Aplicación web</strong>.</li>
+    <li>En "Quién tiene acceso" elegí <strong>Cualquier usuario</strong>. Copiá la URL generada.</li>
+    <li>Pegá esa URL en el panel ⚙ de configuración arriba.</li>
+  </ol>
+
+  <div style="background:#1a2744; border-radius:8px; padding:16px; margin-top:16px; overflow-x:auto;">
+    <pre style="color:#f4a228; font-size:0.78rem; font-family:monospace; white-space:pre-wrap; line-height:1.6;">function doPost(e) {
+  var sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("Pedidos") ||
+    SpreadsheetApp.getActiveSpreadsheet()
+    .insertSheet("Pedidos");
+
+  // Encabezados si la hoja está vacía
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "FECHA Y HORA","NOMBRE","PRENDAS",
+      "MOTIVO","OBSERVACIONES"
+    ]);
+  }
+
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date().toLocaleString("es-AR"),
+    data.nombre,
+    data.prendas,
+    data.motivo,
+    data.observaciones || ""
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+  </div>
+</div>
+
+<footer>REDLINE · Sistema de Control de Indumentaria y EPP</footer>
+
+<script>
+  const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxLKyaHHMCY94jQ5aT3n4lveniHEK3ZvvT9ftCSpz4C052I2bT0dTMMzpY_N8O7yc9vgg/exec";
+
+  function validate() {
+    let ok = true;
+    const nombre = document.getElementById('nombre').value;
+    const fNombre = document.getElementById('field-nombre');
+    if (!nombre) { fNombre.classList.add('invalid'); ok = false; }
+    else fNombre.classList.remove('invalid');
+
+    const prendas = [...document.querySelectorAll('input[name="prendas"]:checked')];
+    const fPrendas = document.getElementById('field-prendas');
+    if (prendas.length === 0) { fPrendas.classList.add('invalid'); ok = false; }
+    else fPrendas.classList.remove('invalid');
+
+    const motivo = document.querySelector('input[name="motivo"]:checked');
+    const fMotivo = document.getElementById('field-motivo');
+    if (!motivo) { fMotivo.classList.add('invalid'); ok = false; }
+    else fMotivo.classList.remove('invalid');
+
+    return ok;
+  }
+
+  async function enviarPedido() {
+    document.getElementById('msg-ok').style.display = 'none';
+    document.getElementById('msg-error').style.display = 'none';
+
+    if (!validate()) return;
+
+    const nombre = document.getElementById('nombre').value;
+    const prendas = [...document.querySelectorAll('input[name="prendas"]:checked')]
+                      .map(c => c.value).join(', ');
+    const motivo = document.querySelector('input[name="motivo"]:checked').value;
+    const observaciones = document.getElementById('observaciones').value.trim();
+
+    const payload = { nombre, prendas, motivo, observaciones };
+
+    const btn = document.getElementById('btn-enviar');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Enviando...';
+
+    try {
+      await fetch(SHEETS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('msg-ok').className = 'alert success';
+      document.getElementById('msg-ok').textContent =
+        '✅ ¡Pedido enviado! El depósito lo va a procesar a la brevedad.';
+      resetForm();
+    } catch(err) {
+      document.getElementById('msg-error').className = 'alert error';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Enviar pedido';
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('nombre').value = '';
+    document.querySelectorAll('input[name="prendas"]').forEach(c => c.checked = false);
+    document.querySelectorAll('input[name="motivo"]').forEach(r => r.checked = false);
+    document.getElementById('observaciones').value = '';
+  }
+</script>
+</body>
+</html>
